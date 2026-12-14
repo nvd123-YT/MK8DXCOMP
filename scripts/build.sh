@@ -21,6 +21,12 @@ case "$TARGET" in
     python3 engine/switchrecomp.py "$EXTRACTED_DIR" -o "$OUT_NAME" --target win64 --backend win32 --outdir "$OUT" --cc "$CC" ;;
   *) echo "unknown target $TARGET"; exit 1 ;;
 esac
+# Meat Boy controls: arrows also drive the left stick, LShift = ZR/RT (run/slide).
+# The runtime rewrites the ini on first start but preserves loaded values, so seeding works.
+INI="$OUT/$OUT_NAME.ini"
+if [ -f "$INI" ]; then
+  sed -i.bak -e 's/^arrows_stick=.*/arrows_stick=1/' -e 's/^keymap=.*/keymap=LShift:9/' "$INI" && rm -f "$INI.bak"
+fi
 # mods + states folders travel with the game (empty is fine)
 mkdir -p "$OUT/mods" "$OUT/states"
 touch "$OUT/mods/.keep" "$OUT/states/.keep"
