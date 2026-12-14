@@ -26,6 +26,8 @@ esac
 INI="$OUT/$OUT_NAME.ini"
 if [ -f "$INI" ]; then
   sed -i.bak -e 's/^arrows_stick=.*/arrows_stick=1/' -e 's/^keymap=.*/keymap=LShift:9/' "$INI" && rm -f "$INI.bak"
+  grep -q '^arrows_stick=' "$INI" || echo 'arrows_stick=1' >> "$INI"
+  grep -q '^keymap=' "$INI" || echo 'keymap=LShift:9' >> "$INI"
 fi
 # mods + states folders travel with the game (empty is fine)
 mkdir -p "$OUT/mods" "$OUT/states"
