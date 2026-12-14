@@ -14,7 +14,7 @@ case "$TARGET" in
   macos)
     python3 engine/switchrecomp.py "$EXTRACTED_DIR" -o "$OUT_NAME" --target macos --backend sdl2 --outdir "$OUT" --cc clang ;;
   linux)
-    python3 engine/switchrecomp.py "$EXTRACTED_DIR" -o "$OUT_NAME" --target linux --backend x11 --outdir "$OUT" --cc gcc ;;
+    python3 engine/switchrecomp.py "$EXTRACTED_DIR" -o "$OUT_NAME" --target linux --backend x11 --outdir "$OUT" --cc "${CC:-gcc}" ;;
   win64)
     CC=${CC:-x86_64-w64-mingw32-gcc}
     command -v "$CC" >/dev/null || CC=gcc
