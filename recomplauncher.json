@@ -1,0 +1,168 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "ReMeat",
+  "repo": "nvd123-YT/ReMeat",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Super Meat Boy (.nsp)",
+      "role": "game",
+      "formats": [
+        { "type": "file", "extensions": ["nsp"], "requires": ["keys"] }
+      ]
+    },
+    {
+      "id": "keys",
+      "label": "Your Nintendo Switch prod.keys",
+      "role": "key",
+      "shared": "switch.prod-keys"
+    }
+  ],
+  "prepare": {
+    "program": ["python3", "py", "python"],
+    "args": [
+      "{install}/tools/setup.py",
+      "--progress-lines",
+      "--game={input:game}",
+      "--keys={input:keys}",
+      "--dest={install}"
+    ],
+    "label": "Extracting your game (about a minute)",
+    "done": [
+      "{install}/SuperMeatBoy_data/romfs",
+      "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy_data/romfs"
+    ]
+  },
+  "start": {
+    "program": ["ReMeat.app", "SuperMeatBoy.exe", "SuperMeatBoy.AppImage", "SuperMeatBoy"]
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [
+        { "path": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy.ini", "if": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy.ini" },
+        { "path": "{install}/SuperMeatBoy.ini" }
+      ]
+    }
+  ],
+  "folders": {
+    "saves": [
+      { "path": "{install}/SuperMeatBoy_data/save", "if": "{install}/SuperMeatBoy_data/save" },
+      { "path": "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy_data/save" }
+    ],
+    "logs": [
+      { "path": "{install}", "if": "{install}/SuperMeatBoy.log" },
+      { "path": "{install}/ReMeat.app/Contents/MacOS" }
+    ]
+  },
+  "saves": [
+    "{install}/SuperMeatBoy_data/save",
+    "{install}/ReMeat.app/Contents/MacOS/SuperMeatBoy_data/save"
+  ],
+  "settings": [
+    {
+      "id": "docked",
+      "label": "TV mode",
+      "help": "1 = docked (1920x1080), 0 = handheld (1280x720)",
+      "group": "Display",
+      "choices": [
+        { "label": "Handheld", "set": { "Display/docked": "0" } },
+        { "label": "TV", "set": { "Display/docked": "1" } }
+      ],
+      "defaults": { "Display/docked": "1" }
+    },
+    {
+      "id": "aspect",
+      "label": "Aspect ratio",
+      "help": "Keep letterboxes like the console; Fill covers ultrawide screens (crops top/bottom); Stretch fills distorted.",
+      "group": "Display",
+      "choices": [
+        { "label": "Keep", "set": { "Display/aspect": "keep" } },
+        { "label": "Fill", "set": { "Display/aspect": "fill" } },
+        { "label": "Stretch", "set": { "Display/aspect": "stretch" } }
+      ],
+      "defaults": { "Display/aspect": "keep" }
+    },
+    {
+      "id": "fullscreen",
+      "label": "Fullscreen",
+      "group": "Display",
+      "choices": [
+        { "label": "Windowed", "set": { "Display/fullscreen": "0" } },
+        { "label": "Fullscreen", "set": { "Display/fullscreen": "1" } }
+      ],
+      "defaults": { "Display/fullscreen": "1" }
+    },
+    {
+      "id": "resolution",
+      "label": "Internal resolution",
+      "help": "1 = native, 2 = double, up to 8x. Higher needs a faster GPU.",
+      "group": "Graphics",
+      "choices": [
+        { "label": "Native", "set": { "Graphics/resolution": "1" } },
+        { "label": "1.5x", "set": { "Graphics/resolution": "1.5" } },
+        { "label": "2x", "set": { "Graphics/resolution": "2" } },
+        { "label": "3x", "set": { "Graphics/resolution": "3" } },
+        { "label": "4x", "set": { "Graphics/resolution": "4" } }
+      ],
+      "defaults": { "Graphics/resolution": "1" }
+    },
+    {
+      "id": "shadows",
+      "label": "Shadows",
+      "group": "Graphics",
+      "choices": [
+        { "label": "On", "set": { "Graphics/shadows": "1" } },
+        { "label": "Off (faster)", "set": { "Graphics/shadows": "0" } }
+      ],
+      "defaults": { "Graphics/shadows": "1" }
+    },
+    {
+      "id": "fps_limit",
+      "label": "Frame rate limit",
+      "group": "Performance",
+      "choices": [
+        { "label": "60", "set": { "Performance/fps_limit": "1" } },
+        { "label": "30 shown", "set": { "Performance/fps_limit": "30" } },
+        { "label": "Unlimited", "set": { "Performance/fps_limit": "0" } }
+      ],
+      "defaults": { "Performance/fps_limit": "1" }
+    },
+    {
+      "id": "mods",
+      "label": "Mods",
+      "help": "Loose RomFS mod packs from the mods/ folders next to the game and in its _data folder (each subfolder is one pack mirroring the romfs).",
+      "group": "Mods",
+      "choices": [
+        { "label": "On", "set": { "Mods/mods": "1" } },
+        { "label": "Off", "set": { "Mods/mods": "0" } }
+      ],
+      "defaults": { "Mods/mods": "1" }
+    },
+    {
+      "id": "rewind",
+      "label": "Rewind",
+      "help": "Rolling snapshots; Shift+F10 steps back. F9 saves a state, F10 loads it.",
+      "group": "Save states",
+      "choices": [
+        { "label": "On", "set": { "Save states/rewind": "1" } },
+        { "label": "Off", "set": { "Save states/rewind": "0" } }
+      ],
+      "defaults": { "Save states/rewind": "1" }
+    }
+  ],
+  "actions": [
+    { "id": "saves", "label": "Saves", "help": "Your save data.", "open": "saves" },
+    { "id": "logs", "label": "Logs", "help": "The game's log, to send with a bug report.", "open": "logs" }
+  ],
+  "looks": {
+    "graphics": "opengl"
+  },
+  "system": {
+    "windows": { "version": "10", "graphics": { "opengl": "4.1" } },
+    "linux": { "glibc": "2.35", "graphics": { "opengl": "4.1" } },
+    "macos": { "version": "13", "graphics": { "opengl": "4.1" } }
+  }
+}

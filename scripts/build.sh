@@ -1,0 +1,27 @@
+#!/bin/sh
+# Build the game for one target into dist/<target>/.
+# usage: scripts/build.sh macos|linux|win64
+# macos needs SDL2 (brew install sdl2, or SDL2_PREFIX=/path/to/sdl2-install)
+# linux  needs gcc + SDL2/X11 dev packages
+# win64  needs mingw-w64 (x86_64-w64-mingw32-gcc) or runs on Windows with gcc on PATH
+set -e
+cd "$(dirname "$0")/.."
+. ./game.config
+TARGET=${1:?usage: build.sh macos|linux|win64}
+OUT="dist/$TARGET/$OUT_NAME"
+mkdir -p "$OUT"
+case "$TARGET" in
+  macos)
+    python3 engine/switchrecomp.py "$EXTRACTED_DIR" -o "$OUT_NAME" --target macos --backend sdl2 --outdir "$OUT" --cc clang ;;
+  linux)
+    python3 engine/switchrecomp.py "$EXTRACTED_DIR" -o "$OUT_NAME" --target linux --backend x11 --outdir "$OUT" --cc gcc ;;
+  win64)
+    CC=${CC:-x86_64-w64-mingw32-gcc}
+    command -v "$CC" >/dev/null || CC=gcc
+    python3 engine/switchrecomp.py "$EXTRACTED_DIR" -o "$OUT_NAME" --target win64 --backend win32 --outdir "$OUT" --cc "$CC" ;;
+  *) echo "unknown target $TARGET"; exit 1 ;;
+esac
+# mods + states folders travel with the game (empty is fine)
+mkdir -p "$OUT/mods" "$OUT/states"
+touch "$OUT/mods/.keep" "$OUT/states/.keep"
+echo "built: $OUT"

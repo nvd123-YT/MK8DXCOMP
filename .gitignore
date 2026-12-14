@@ -1,0 +1,12 @@
+# your dump and keys never go in git
+*.nsp
+*.xci
+*.nca
+prod.keys
+title.keys
+game/
+tools/hactool*
+# builds
+dist/
+*.ppm
+core

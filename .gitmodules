@@ -1,0 +1,4 @@
+[submodule "engine"]
+	path = engine
+	url = https://github.com/nvd123-YT/Switch2RECOMP.git
+	branch = feat/macos-remeat

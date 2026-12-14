@@ -1,0 +1,103 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# CI never contains game data (legally it cannot): it builds the engine runtimes,
+# the launcher tool and hactool for every OS. When a checkout DOES have game/
+# (maintainer's private run), it also recompiles the game and packages releases.
+
+jobs:
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive }
+      - name: Install SDL2
+        run: brew install sdl2 sdl2_ttf sdl2_image pkg-config
+      - name: Build hactool
+        run: |
+          git clone --depth 1 https://github.com/SciresM/hactool.git /tmp/hactool
+          cp /tmp/hactool/config.mk.template /tmp/hactool/config.mk
+          make -C /tmp/hactool -j4 && mkdir -p tools && cp /tmp/hactool/hactool tools/
+      - name: Build runtime (sdl2)
+        run: python3 engine/switchrecomp.py --build-runtime --target macos --backend sdl2 --cc clang
+      - name: Build launcher tool
+        run: mkdir -p dist && sh engine/tool/build_tool_macos.sh "$GITHUB_WORKSPACE/dist/SwitchRecomp"
+      - name: Recompile + package game (only when game/ is present)
+        if: hashFiles('game/exefs/main') != ''
+        run: |
+          . ./game.config
+          sh scripts/build.sh macos
+          sh scripts/package-mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: |
+            engine/bin/runtime_macos_sdl2
+            dist/SwitchRecomp
+            tools/hactool
+            dist/*macOS.zip
+          if-no-files-found: warn
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive }
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential python3 libsdl2-dev libx11-dev libgl-dev libegl-dev \
+            libsdl2-ttf-dev libsdl2-image-dev pkg-config mingw-w64 gcc-mingw-w64-x86-64-win32 squashfs-tools zip
+      - name: Build runtimes (linux x11, headless, windows cross)
+        run: |
+          python3 engine/switchrecomp.py --build-runtime --target linux --backend x11 --cc gcc
+          python3 engine/switchrecomp.py --build-runtime --target linux --backend headless --cc gcc
+          python3 engine/switchrecomp.py --build-runtime --target win64 --backend win32 --cc x86_64-w64-mingw32-gcc
+      - name: Build launcher tool
+        run: mkdir -p dist && sh engine/tool/build_tool_linux.sh "$GITHUB_WORKSPACE/dist/SwitchRecomp.bin"
+      - name: Build hactool (linux + windows)
+        run: |
+          git clone --depth 1 https://github.com/SciresM/hactool.git /tmp/hactool
+          cp /tmp/hactool/config.mk.template /tmp/hactool/config.mk
+          make -C /tmp/hactool -j4 && mkdir -p tools && cp /tmp/hactool/hactool tools/
+          make -C /tmp/hactool clean >/dev/null && make -C /tmp/hactool -j4 CC=x86_64-w64-mingw32-gcc && cp /tmp/hactool/hactool.exe tools/
+      - name: Recompile + package game (only when game/ is present)
+        if: hashFiles('game/exefs/main') != ''
+        run: |
+          sh scripts/build.sh linux
+          sh scripts/package-linux.sh
+          CC=x86_64-w64-mingw32-gcc sh scripts/build.sh win64
+          sh scripts/package-win.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-windows
+          path: |
+            engine/bin/runtime_linux_x11
+            engine/bin/runtime_win64_win32.exe
+            dist/SwitchRecomp.bin
+            tools/hactool
+            tools/hactool.exe
+            dist/*linux.tar.gz
+            dist/*.AppImage
+            dist/*windows.zip
+          if-no-files-found: warn
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [macos, linux]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*.zip
+          body: |
+            ReMeat release. You need your own dump of Super Meat Boy (Switch):
+            the launcher/release setup extracts it from your NSP + prod.keys at
+            install time (see README). No game data is included.

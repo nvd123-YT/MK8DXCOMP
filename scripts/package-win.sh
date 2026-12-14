@@ -1,0 +1,19 @@
+#!/bin/sh
+# Package dist/win64/<game> into dist/ReMeat-windows.zip.
+set -e
+cd "$(dirname "$0")/.."
+. ./game.config
+SRC="dist/win64/$OUT_NAME"
+PKG="dist/package-win"
+rm -rf "$PKG" && mkdir -p "$PKG"
+cp "$SRC/$OUT_NAME.exe" "$SRC/${OUT_NAME}_code.dll" "$SRC/$OUT_NAME.ini" "$PKG/"
+mkdir -p "$PKG/${OUT_NAME}_data/mods" "$PKG/${OUT_NAME}_data/states"
+cp -R "$SRC/${OUT_NAME}_data/exefs" "$PKG/${OUT_NAME}_data/" 2>/dev/null || true
+cp "$SRC/${OUT_NAME}_data/control.nacp" "$SRC/${OUT_NAME}_data/icon_AmericanEnglish.dat" "$PKG/${OUT_NAME}_data/" 2>/dev/null || true
+cp recomplauncher.json "$PKG/"
+mkdir -p "$PKG/tools" && cp scripts/setup.py "$PKG/tools/"
+[ -x tools/hactool.exe ] && cp tools/hactool.exe "$PKG/tools/" || true
+[ -x tools/hactool ] && cp tools/hactool "$PKG/tools/hactool.exe" || true
+rm -f "dist/$LAUNCHER_NAME-windows.zip"
+(cd "$PKG" && zip -qr "../$LAUNCHER_NAME-windows.zip" .)
+echo "packaged: dist/$LAUNCHER_NAME-windows.zip"
