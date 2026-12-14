@@ -127,6 +127,7 @@ def main():
             ctrl = f
 
     datadir = find_data_dir(a.dest)
+    os.makedirs(datadir, exist_ok=True)   # hactool creates leaf dirs but not missing parents
     exefs = os.path.join(datadir, "exefs")
     romfs = os.path.join(datadir, "romfs")
     cands = content_candidates(a.game, a.keys, a.titlekeys)
@@ -149,6 +150,8 @@ def main():
             src = os.path.join(datadir, "control", name)
             if os.path.isfile(src):
                 os.replace(src, os.path.join(datadir, name))
+    import shutil
+    shutil.rmtree(work, ignore_errors=True)   # the unpacked NCAs are ~200 MB; the game data stays
     print("done: your game is in %s" % datadir, flush=True)
 
 if __name__ == "__main__":
