@@ -11,7 +11,7 @@ on:
 
 jobs:
   macos:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
         with: { submodules: recursive }
@@ -64,7 +64,8 @@ jobs:
           git clone --depth 1 https://github.com/SciresM/hactool.git /tmp/hactool
           cp /tmp/hactool/config.mk.template /tmp/hactool/config.mk
           make -C /tmp/hactool -j4 && mkdir -p tools && cp /tmp/hactool/hactool tools/
-          make -C /tmp/hactool clean >/dev/null && make -C /tmp/hactool -j4 CC=x86_64-w64-mingw32-gcc && cp /tmp/hactool/hactool.exe tools/
+          cp -r /tmp/hactool /tmp/hactool-win && make -C /tmp/hactool-win clean >/dev/null; find /tmp/hactool-win -name '*.o' -delete; find /tmp/hactool-win -name '*.a' -delete
+          make -C /tmp/hactool-win -j4 CC=x86_64-w64-mingw32-gcc && cp /tmp/hactool-win/hactool.exe tools/
       - name: Recompile + package game (only when game/ is present)
         if: hashFiles('game/exefs/main') != ''
         run: |
