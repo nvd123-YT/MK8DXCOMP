@@ -6,15 +6,20 @@ on:
   workflow_dispatch:
 
 # CI never contains game data (legally it cannot): it builds the engine runtimes,
-# the launcher tool and hactool for every OS. When a checkout DOES have game/
-# (maintainer's private run), it also recompiles the game and packages releases.
+# the launcher tool (bundled with its SDL libs, fonts, runtime and engine sources)
+# and hactool for every OS. When a checkout DOES have game/ (maintainer's private
+# run, e.g. a self-hosted runner with the ${{ vars }} below), it also recompiles
+# the game and packages full releases, and a v* tag attaches everything.
+# Pre-build the full game packages in CI: point vars.REMEAT_MACOS_RUNNER /
+# REMEAT_LINUX_RUNNER at self-hosted runners that have game/ in the workspace
+# (checkout uses clean: false so the untracked game/ dump survives).
 
 jobs:
   macos:
-    runs-on: macos-latest
+    runs-on: ${{ vars.REMEAT_MACOS_RUNNER || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
-        with: { submodules: recursive }
+        with: { submodules: recursive, clean: false }
       - name: Install SDL2
         run: brew install sdl2 sdl2_ttf sdl2_image pkg-config
       - name: Build hactool
@@ -26,6 +31,15 @@ jobs:
         run: python3 engine/switchrecomp.py --build-runtime --target macos --backend sdl2 --cc clang
       - name: Build launcher tool
         run: mkdir -p dist && sh engine/tool/build_tool_macos.sh "$GITHUB_WORKSPACE/dist/SwitchRecomp"
+      - name: Package launcher bundle (tool + SDL libs + fonts + runtime + engine)
+        run: |
+          mkdir -p dist/tool-libs
+          for f in libSDL2-2.0.0.dylib libSDL2_ttf-2.0.0.dylib libSDL2_image-2.0.0.dylib; do
+            cp -L "$(brew --prefix)/lib/$f" dist/tool-libs/
+          done
+          python3 scripts/package_launcher.py --platform macos --tool dist/SwitchRecomp \
+            --runtime engine/bin/runtime_macos_sdl2 --libdir dist/tool-libs --engine engine \
+            --out dist/SwitchRecomp-launcher-macOS.zip
       - name: Recompile + package game (only when game/ is present)
         if: hashFiles('game/exefs/main') != ''
         run: |
@@ -40,13 +54,14 @@ jobs:
             dist/SwitchRecomp
             tools/hactool
             dist/*macOS.zip
+            dist/SwitchRecomp-launcher-macOS.zip
           if-no-files-found: warn
 
   linux:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.REMEAT_LINUX_RUNNER || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@v4
-        with: { submodules: recursive }
+        with: { submodules: recursive, clean: false }
       - name: Install deps
         run: |
           sudo apt-get update -qq
@@ -59,6 +74,22 @@ jobs:
           python3 engine/switchrecomp.py --build-runtime --target win64 --backend win32 --cc x86_64-w64-mingw32-gcc
       - name: Build launcher tool
         run: mkdir -p dist && sh engine/tool/build_tool_linux.sh "$GITHUB_WORKSPACE/dist/SwitchRecomp.bin"
+      - name: Package launcher bundles (linux tarball + windows tool, static SDL)
+        run: |
+          mkdir -p dist/tool-libs dist/tool-libs-win
+          for f in libSDL2-2.0.so.0 libSDL2_ttf-2.0.so.0 libSDL2_image-2.0.so.0; do cp -L /usr/lib/x86_64-linux-gnu/$f dist/tool-libs/; done
+          python3 scripts/package_launcher.py --platform linux --tool dist/SwitchRecomp.bin \
+            --runtime engine/bin/runtime_linux_x11 --libdir dist/tool-libs --engine engine \
+            --out dist/SwitchRecomp-launcher-linux.tar.gz
+          mkdir -p /tmp/sdlwin && cd /tmp/sdlwin
+          for u in https://www.libsdl.org/release/SDL2-devel-2.30.9-mingw.tar.gz https://www.libsdl.org/release/SDL2_image-devel-2.8.2-mingw.tar.gz https://www.libsdl.org/release/SDL2_ttf-devel-2.22.0-mingw.tar.gz; do curl -fsSL -O "$u"; done
+          for a in *.tar.gz; do tar xzf "$a"; done
+          S2=$PWD/SDL2-2.30.9/x86_64-w64-mingw32; SI=$PWD/SDL2_image-2.8.2/x86_64-w64-mingw32; ST=$PWD/SDL2_ttf-2.22.0/x86_64-w64-mingw32
+          x86_64-w64-mingw32-gcc -O2 -DSDL_MAIN_HANDLED "$GITHUB_WORKSPACE/engine/tool/main.c" "$GITHUB_WORKSPACE/engine/tool/gfx.c" "$GITHUB_WORKSPACE/engine/tool/music.c" -I"$S2/include/SDL2" -I"$SI/include/SDL2" -I"$ST/include/SDL2" -L"$S2/lib" -L"$SI/lib" -L"$ST/lib" -static -lSDL2_image -lSDL2_ttf -lSDL2 -mwindows -lsetupapi -lwinmm -limm32 -lversion -lole32 -loleaut32 -luuid -lgdi32 -lcfgmgr32 -lshell32 -lcomdlg32 -lshlwapi -lusp10 -lrpcrt4 -lm -o "$GITHUB_WORKSPACE/dist/SwitchRecomp.exe"
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/package_launcher.py --platform win64 --tool dist/SwitchRecomp.exe \
+            --runtime engine/bin/runtime_win64_win32.exe --libdir dist/tool-libs-win --engine engine \
+            --out dist/SwitchRecomp-launcher-windows.zip
       - name: Build hactool (linux + windows)
         run: |
           git clone --depth 1 https://github.com/SciresM/hactool.git /tmp/hactool
@@ -80,11 +111,14 @@ jobs:
             engine/bin/runtime_linux_x11
             engine/bin/runtime_win64_win32.exe
             dist/SwitchRecomp.bin
+            dist/SwitchRecomp.exe
             tools/hactool
             tools/hactool.exe
             dist/*linux.tar.gz
             dist/*.AppImage
             dist/*windows.zip
+            dist/SwitchRecomp-launcher-linux.tar.gz
+            dist/SwitchRecomp-launcher-windows.zip
           if-no-files-found: warn
 
   release:
@@ -97,7 +131,10 @@ jobs:
         with: { path: artifacts }
       - uses: softprops/action-gh-release@v2
         with:
-          files: artifacts/**/*.zip
+          files: |
+            artifacts/**/*.zip
+            artifacts/**/*.tar.gz
+            artifacts/**/*.AppImage
           body: |
             ReMeat release. You need your own dump of Super Meat Boy (Switch):
             the launcher/release setup extracts it from your NSP + prod.keys at

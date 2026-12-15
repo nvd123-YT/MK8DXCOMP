@@ -29,6 +29,8 @@ if [ -f "$INI" ]; then
   grep -q '^arrows_stick=' "$INI" || echo 'arrows_stick=1' >> "$INI"
   grep -q '^keymap=' "$INI" || echo 'keymap=LShift:9' >> "$INI"
   grep -q '^forced_vsync=' "$INI" || echo 'forced_vsync=1' >> "$INI"   # Meat Boy timing is frame-based: locked 60 with vsync
+  grep -q '^emu_mods=' "$INI" || echo 'emu_mods=1' >> "$INI"      # borrow RomFS mods from Ryujinx/Eden folders
+  grep -q '^emu_saves=' "$INI" || echo 'emu_saves=1' >> "$INI"    # borrow the emulator account save until we have our own
 fi
 # mods + states folders travel with the game (empty is fine)
 mkdir -p "$OUT/mods" "$OUT/states"

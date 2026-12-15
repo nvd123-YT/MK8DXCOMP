@@ -57,11 +57,20 @@ F10 load state, Shift+F10 rewind step, F11 fullscreen, Esc quit.
 - **Widescreen**: `aspect=keep|fill|stretch` (fill covers ultrawide, crops edges)
 - **Mods**: loose RomFS packs in `mods/` next to the game and in `<Out>_data/mods/`
   (each subfolder mirrors the romfs root, later packs win; `mods=0` disables)
+- **Emulator saves & mods**: with `emu_saves=1`, if the game has no save yet it uses your
+  Eden/Ryujinx account save for this title (Ryujinx is found through its
+  `bis/system/save/.../imkvdb.arc` index; same files, progress carries over both ways).
+  With `emu_mods=1`, RomFS mods from your Ryujinx (`mods/contents/<title id>/<mod>/romfs`
+  and sdcard atmosphere mods) and Eden (`load/<title id>/<mod>/romfs`) folders apply too,
+  below the `mods/` folders in priority. `emu_saves=eden|ryujinx|0` forces one or disables.
 - **Save states**: F9/F10 states in `states/` next to the game, plus a rewind ring
   (Shift+F10 steps back). See the runtime's own notes in `engine/runtime/savestate.c`
   for the v1 limits (handles/sessions aren't part of a state).
-- **Launcher support**: `recomplauncher.json` at the release root; the upstream
-  SwitchRecomp tool (HOME-menu launcher) is built per-OS in CI (`ReMeat Launcher`).
+- **Launchers**: `recomplauncher.json` at the release root for RecompLauncher, and the
+  bundled SwitchRecomp tool (`SwitchRecomp-launcher-*` in releases: tool binary + its SDL
+  libraries + fonts + runtime + engine sources, so its per-game Options page — console
+  mode, resolution, VSync, aspect, mods, emulator saves/mods, rewind — and its Recompile
+  button all work out of the box). CI packages it for all three OSes.
 
 ## Template: make another Switch recomp
 
@@ -74,6 +83,12 @@ F10 load state, Shift+F10 rewind step, F11 fullscreen, Esc quit.
 5. Update `recomplauncher.json` (name/repo/inputs) and the README. CI builds the
    runtime for all three OSes; full game packages build when `game/` is present
    (locally via `scripts/build-all.sh`, or from a private workflow artifact).
+
+**Pre-building full game packages in CI**: public CI can never hold the dump, so
+point the repo vars `REMEAT_MACOS_RUNNER` / `REMEAT_LINUX_RUNNER` at self-hosted
+runners (labels) that have `game/` in the workspace (checkout keeps untracked
+files). Push a `v*` tag and the release job attaches the full packages plus the
+launcher bundles. Without them, hosted CI builds runtimes + launchers only.
 
 ## License
 
