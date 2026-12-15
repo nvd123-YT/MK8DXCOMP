@@ -1,4 +1,4 @@
-SWITCH-RECOMP is built on SwitchRecomp by MZ Labs (engine/, a git submodule of
+MK8DXCOMP is built on SwitchRecomp by MZ Labs (engine/, a git submodule of
 nvd123-YT/Switch2RECOMP, branch feat/macos-remeat).
 
 SwitchRecomp is under the GNU AGPL v3 (engine/LICENSE.txt) with additional

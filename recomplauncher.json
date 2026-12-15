@@ -1,12 +1,12 @@
 {
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
-  "name": "SwitchRecomp",
-  "repo": "nvd123-YT/SWITCH-RECOMP",
+  "name": "MK8DXCOMP",
+  "repo": "nvd123-YT/MK8DXCOMP",
   "inputs": [
     {
       "id": "game",
-      "label": "Your game (.nsp)",
+      "label": "Your Mario Kart 8 Deluxe (.nsp)",
       "role": "game",
       "formats": [
         {
@@ -42,16 +42,16 @@
     ],
     "label": "Extracting your game (about a minute)",
     "done": [
-      "{install}/YourGame_data/romfs",
-      "{install}/SwitchRecomp.app/Contents/MacOS/YourGame_data/romfs"
+      "{install}/MarioKart8Deluxe_data/romfs",
+      "{install}/MK8DXCOMP.app/Contents/MacOS/MarioKart8Deluxe_data/romfs"
     ]
   },
   "start": {
     "program": [
-      "SwitchRecomp.app",
-      "YourGame.exe",
-      "YourGame.AppImage",
-      "YourGame"
+      "MK8DXCOMP.app",
+      "MarioKart8Deluxe.exe",
+      "MarioKart8Deluxe.AppImage",
+      "MarioKart8Deluxe"
     ]
   },
   "config": [
@@ -60,11 +60,11 @@
       "format": "ini",
       "file": [
         {
-          "path": "{install}/SwitchRecomp.app/Contents/MacOS/YourGame.ini",
-          "if": "{install}/SwitchRecomp.app/Contents/MacOS/YourGame.ini"
+          "path": "{install}/MK8DXCOMP.app/Contents/MacOS/MarioKart8Deluxe.ini",
+          "if": "{install}/MK8DXCOMP.app/Contents/MacOS/MarioKart8Deluxe.ini"
         },
         {
-          "path": "{install}/YourGame.ini"
+          "path": "{install}/MarioKart8Deluxe.ini"
         }
       ]
     }
@@ -72,26 +72,26 @@
   "folders": {
     "saves": [
       {
-        "path": "{install}/YourGame_data/save",
-        "if": "{install}/YourGame_data/save"
+        "path": "{install}/MarioKart8Deluxe_data/save",
+        "if": "{install}/MarioKart8Deluxe_data/save"
       },
       {
-        "path": "{install}/SwitchRecomp.app/Contents/MacOS/YourGame_data/save"
+        "path": "{install}/MK8DXCOMP.app/Contents/MacOS/MarioKart8Deluxe_data/save"
       }
     ],
     "logs": [
       {
         "path": "{install}",
-        "if": "{install}/YourGame.log"
+        "if": "{install}/MarioKart8Deluxe.log"
       },
       {
-        "path": "{install}/SwitchRecomp.app/Contents/MacOS"
+        "path": "{install}/MK8DXCOMP.app/Contents/MacOS"
       }
     ]
   },
   "saves": [
-    "{install}/YourGame_data/save",
-    "{install}/SwitchRecomp.app/Contents/MacOS/YourGame_data/save"
+    "{install}/MarioKart8Deluxe_data/save",
+    "{install}/MK8DXCOMP.app/Contents/MacOS/MarioKart8Deluxe_data/save"
   ],
   "settings": [
     {

@@ -27,6 +27,7 @@ INI="$OUT/$OUT_NAME.ini"
 if [ -f "$INI" ]; then
   grep -q '^emu_mods=' "$INI" || echo 'emu_mods=1' >> "$INI"      # borrow RomFS mods from Ryujinx/Eden folders
   grep -q '^emu_saves=' "$INI" || echo 'emu_saves=1' >> "$INI"    # borrow the emulator account save until we have our own
+  grep -q '^forced_vsync=' "$INI" || echo 'forced_vsync=1' >> "$INI"   # MK8D's timing is frame-based: locked 60 with vsync
   # Examples (uncomment/edit for your game):
   #   arrows drive the left stick:        echo 'arrows_stick=1' >> "$INI"
   #   extra keyboard button (Name:bit):   echo 'keymap=LShift:9' >> "$INI"    # 9=ZR, 0=A, 1=B, 2=X, 3=Y, 8=ZL
