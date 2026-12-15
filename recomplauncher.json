@@ -6,13 +6,15 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your Mario Kart 8 Deluxe (.nsp)",
+      "label": "Your Mario Kart 8 Deluxe (.nsp/.xci/.nup)",
       "role": "game",
       "formats": [
         {
           "type": "file",
           "extensions": [
-            "nsp"
+            "nsp",
+            "xci",
+            "nup"
           ],
           "requires": [
             "keys"
