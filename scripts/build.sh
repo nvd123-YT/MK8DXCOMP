@@ -25,9 +25,10 @@ esac
 # The runtime rewrites the ini on first start but preserves loaded values, so seeding works.
 INI="$OUT/$OUT_NAME.ini"
 if [ -f "$INI" ]; then
-  sed -i.bak -e 's/^arrows_stick=.*/arrows_stick=1/' -e 's/^keymap=.*/keymap=LShift:9/' "$INI" && rm -f "$INI.bak"
+  sed -i.bak -e 's/^arrows_stick=.*/arrows_stick=1/' -e 's/^keymap=.*/keymap=LShift:9/' -e 's/^forced_vsync=.*/forced_vsync=1/' "$INI" && rm -f "$INI.bak"
   grep -q '^arrows_stick=' "$INI" || echo 'arrows_stick=1' >> "$INI"
   grep -q '^keymap=' "$INI" || echo 'keymap=LShift:9' >> "$INI"
+  grep -q '^forced_vsync=' "$INI" || echo 'forced_vsync=1' >> "$INI"   # Meat Boy timing is frame-based: locked 60 with vsync
 fi
 # mods + states folders travel with the game (empty is fine)
 mkdir -p "$OUT/mods" "$OUT/states"
