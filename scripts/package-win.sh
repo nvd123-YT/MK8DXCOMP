@@ -1,5 +1,5 @@
 #!/bin/sh
-# Package dist/win64/<game> into dist/ReMeat-windows.zip.
+# Package dist/win64/<game> into dist/<launcher>-windows.zip.
 set -e
 cd "$(dirname "$0")/.."
 . ./game.config

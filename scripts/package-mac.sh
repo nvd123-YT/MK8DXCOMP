@@ -1,5 +1,5 @@
 #!/bin/sh
-# Package dist/macos/<game> into dist/ReMeat-macOS.zip with a .app bundle.
+# Package dist/macos/<game> into dist/<launcher>-macOS.zip with a .app bundle.
 # The .app carries the exe + code module + libSDL2; the (large, user-owned) romfs
 # is NOT bundled: it is extracted at install time by tools/setup (see recomplauncher.json).
 set -e

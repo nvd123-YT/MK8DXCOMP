@@ -1,5 +1,5 @@
 #!/bin/sh
-# Package dist/linux/<game> into dist/ReMeat-linux.tar.gz and an AppImage.
+# Package dist/linux/<game> into dist/<launcher>-linux.tar.gz and an AppImage.
 set -e
 cd "$(dirname "$0")/.."
 . ./game.config

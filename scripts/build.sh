@@ -21,16 +21,16 @@ case "$TARGET" in
     python3 engine/switchrecomp.py "$EXTRACTED_DIR" -o "$OUT_NAME" --target win64 --backend win32 --outdir "$OUT" --cc "$CC" ;;
   *) echo "unknown target $TARGET"; exit 1 ;;
 esac
-# Meat Boy controls: arrows also drive the left stick, LShift = ZR/RT (run/slide).
-# The runtime rewrites the ini on first start but preserves loaded values, so seeding works.
+# Optional game-specific ini defaults. The runtime rewrites the ini on first start but preserves
+# loaded values, so seeding works. Generic emulator interop is seeded on; everything else is yours:
 INI="$OUT/$OUT_NAME.ini"
 if [ -f "$INI" ]; then
-  sed -i.bak -e 's/^arrows_stick=.*/arrows_stick=1/' -e 's/^keymap=.*/keymap=LShift:9/' -e 's/^forced_vsync=.*/forced_vsync=1/' "$INI" && rm -f "$INI.bak"
-  grep -q '^arrows_stick=' "$INI" || echo 'arrows_stick=1' >> "$INI"
-  grep -q '^keymap=' "$INI" || echo 'keymap=LShift:9' >> "$INI"
-  grep -q '^forced_vsync=' "$INI" || echo 'forced_vsync=1' >> "$INI"   # Meat Boy timing is frame-based: locked 60 with vsync
   grep -q '^emu_mods=' "$INI" || echo 'emu_mods=1' >> "$INI"      # borrow RomFS mods from Ryujinx/Eden folders
   grep -q '^emu_saves=' "$INI" || echo 'emu_saves=1' >> "$INI"    # borrow the emulator account save until we have our own
+  # Examples (uncomment/edit for your game):
+  #   arrows drive the left stick:        echo 'arrows_stick=1' >> "$INI"
+  #   extra keyboard button (Name:bit):   echo 'keymap=LShift:9' >> "$INI"    # 9=ZR, 0=A, 1=B, 2=X, 3=Y, 8=ZL
+  #   frame-timing-sensitive game:        echo 'forced_vsync=1' >> "$INI"     # locked 60 with vsync
 fi
 # mods + states folders travel with the game (empty is fine)
 mkdir -p "$OUT/mods" "$OUT/states"

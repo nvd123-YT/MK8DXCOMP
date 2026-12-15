@@ -141,7 +141,10 @@ def main():
                             ignore=shutil.ignore_patterns("states", "*.log", "*.ppm"))
             # a symlinked romfs (local test seeding) must not leak game data into the archive:
             # zip would recurse into it. the real romfs is extracted at install time anyway (tools/setup)
-            for cand in (os.path.join(gd, "SuperMeatBoy_data", "romfs"), os.path.join(gd, "romfs")):
+            cands = [os.path.join(gd, "romfs")]
+            for entry in os.listdir(gd):
+                cands.append(os.path.join(gd, entry, "romfs"))
+            for cand in cands:
                 if os.path.islink(cand):
                     os.unlink(cand)
             if a.platform == "macos":

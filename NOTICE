@@ -1,4 +1,4 @@
-ReMeat is built on SwitchRecomp by MZ Labs (engine/, a git submodule of
+SWITCH-RECOMP is built on SwitchRecomp by MZ Labs (engine/, a git submodule of
 nvd123-YT/Switch2RECOMP, branch feat/macos-remeat).
 
 SwitchRecomp is under the GNU AGPL v3 (engine/LICENSE.txt) with additional
@@ -6,5 +6,6 @@ terms in engine/NOTICE.txt: copies, forks and derived works keep the credit
 to "SwitchRecomp by MZ Labs" and the startup screen. Third-party components
 keep their own licenses (see engine/NOTICE.txt).
 
-Super Meat Boy is © Team Meat / Blitworks. This is an unofficial fan
-recompilation for owners of the original game; no game data is included.
+The games built with this template belong to their respective owners. This is
+an unofficial fan template for owners of the originals; no game data is
+included in this repo or its releases.

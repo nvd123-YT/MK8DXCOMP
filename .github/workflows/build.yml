@@ -10,13 +10,13 @@ on:
 # and hactool for every OS. When a checkout DOES have game/ (maintainer's private
 # run, e.g. a self-hosted runner with the ${{ vars }} below), it also recompiles
 # the game and packages full releases, and a v* tag attaches everything.
-# Pre-build the full game packages in CI: point vars.REMEAT_MACOS_RUNNER /
-# REMEAT_LINUX_RUNNER at self-hosted runners that have game/ in the workspace
+# Pre-build the full game packages in CI: point vars.SWITCHRECOMP_MACOS_RUNNER /
+# SWITCHRECOMP_LINUX_RUNNER at self-hosted runners that have game/ in the workspace
 # (checkout uses clean: false so the untracked game/ dump survives).
 
 jobs:
   macos:
-    runs-on: ${{ vars.REMEAT_MACOS_RUNNER || 'macos-latest' }}
+    runs-on: ${{ vars.SWITCHRECOMP_MACOS_RUNNER || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
         with: { submodules: recursive, clean: false }
@@ -58,7 +58,7 @@ jobs:
           if-no-files-found: warn
 
   linux:
-    runs-on: ${{ vars.REMEAT_LINUX_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.SWITCHRECOMP_LINUX_RUNNER || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@v4
         with: { submodules: recursive, clean: false }
@@ -136,6 +136,6 @@ jobs:
             artifacts/**/*.tar.gz
             artifacts/**/*.AppImage
           body: |
-            ReMeat release. You need your own dump of Super Meat Boy (Switch):
+            SwitchRecomp release. You need your own dump of the game:
             the launcher/release setup extracts it from your NSP + prod.keys at
             install time (see README). No game data is included.

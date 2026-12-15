@@ -1,98 +1,85 @@
-# ReMeat — Super Meat Boy (Switch) recompiled
+# SWITCH-RECOMP — template for static Switch game recompilations
 
-A static recompilation of Super Meat Boy for macOS, Windows and Linux, built on
-[Switch2RECOMP](https://github.com/nvd123-YT/Switch2RECOMP) (branch `feat/macos-remeat`
-of the MZ Labs SwitchRecomp fork, AGPLv3 — see `engine/NOTICE.txt`, credit stays).
+Turn a Nintendo Switch game you own into a native macOS / Windows / Linux build,
+using [Switch2RECOMP](https://github.com/nvd123-YT/Switch2RECOMP) (branch
+`feat/macos-remeat` of the MZ Labs SwitchRecomp fork, AGPLv3 — see `engine/NOTICE.txt`,
+credit stays). This repo is the reusable template: copy it, point it at your
+dump, ship per-OS releases. (For the ready-made Super Meat Boy build, see
+[ReMeat](https://github.com/nvd123-YT/ReMeat) — this template's first instance.)
 
 **You need your own dump of the game.** No game files, keys or firmware are in this
-repo or its releases. The releases carry the recompiled code + runtime; your copy's
+repo or its releases. Releases carry the recompiled code + runtime; your copy's
 data (romfs) is extracted from your NSP at install time.
 
-## Install (RecompLauncher, recommended)
+## Make it yours (5 minutes)
+
+1. **Copy this repo** (GitHub "Use this template", or fork/clone) and rename it.
+2. **Edit `game.config`**: `GAME_NAME`, `OUT_NAME` (exe/file prefix, no spaces),
+   `TITLE_ID`, `LAUNCHER_NAME`, `LAUNCHER_REPO`.
+3. **Edit `recomplauncher.json`**: name/repo and every `YourGame` placeholder
+   (start programs, ini/data paths) to match `OUT_NAME` / `LAUNCHER_NAME`.
+4. **Extract your dump**: `scripts/extract.sh <your.nsp> <prod.keys> [title.keys]`
+   → `game/` (needs hactool, built from source by the script; openssl + python3).
+5. **Optional game-specific defaults** in `scripts/build.sh`'s ini seeding block
+   (control remaps like `arrows_stick=1` / `keymap=LShift:9`, `forced_vsync=1`
+   for frame-timing-sensitive games). The runtime rewrites the ini on first
+   start but preserves loaded values, so seeded defaults stick.
+6. **Build + package**:
+   ```sh
+   scripts/build.sh macos     # or linux / win64
+   scripts/package-mac.sh     # or package-linux.sh / package-win.sh
+   # everything at once (maintainer machine with all toolchains):
+   scripts/build-all.sh
+   ```
+   macOS needs SDL2 (`brew install sdl2`, or `SDL2_PREFIX=...`); Linux needs
+   gcc + SDL2/X11 dev; Windows needs mingw-w64 (or a Windows box with gcc).
+
+## Install (players) — RecompLauncher
 
 1. Install [RecompLauncher](https://recomplauncher.com).
-2. Add ReMeat, give it your `Super Meat Boy [01004F8006A78000] [v0].nsp` and your
-   `prod.keys` (shared). It extracts your dump into the game folder on first setup.
-   Python 3 must be on PATH for the setup step.
-3. Play.
+2. Add this repo, give it your game's `.nsp` and your `prod.keys` (shared).
+   It extracts your dump into the game folder on first setup (Python 3 on PATH).
+3. Play. Settings (resolution, aspect, VSync, mods, emulator saves, …) are in
+   the launcher, or in the game's `.ini` / the bundled launcher's Options page.
 
-Or manually: download a release zip/tarball, put your extracted `romfs/` (see below)
-next to the executable in `<Out>_data/romfs`, run it.
+Or manually: download a release, extract your `romfs/` (see above) into
+`<Out>_data/romfs` next to the executable, run it.
 
-## Build it yourself
+## The bundled launcher
 
-```sh
-git clone --recurse-submodules https://github.com/nvd123-YT/ReMeat.git
-cd ReMeat
-scripts/extract.sh ~/ROMS/switch/"Super Meat Boy [01004F8006A78000] [v0].nsp" ~/ROMS/switch/prod.keys
-scripts/build.sh macos     # or linux / win64
-scripts/package-mac.sh     # or package-linux.sh / package-win.sh
-```
+Every release also carries `SwitchRecomp-launcher-*` (macOS `.app`, Windows zip,
+Linux tarball): the upstream SwitchRecomp GUI tool with its SDL libraries,
+fonts, runtime and engine sources bundled, built by CI for all three OSes.
+Its HOME menu lists every recompiled game in its `games/` folder; each game's
+Options page exposes all runtime settings (console mode, resolution, VSync,
+aspect, mods, emulator saves/mods, rewind, …) and can recompile games from
+extracted dumps. Drop a finished game build into `games/` and it appears.
 
-`extract.sh` builds hactool from source, unpacks the NSP and derives the content
-key from its (scene) ticket. Requirements: macOS needs SDL2 (`brew install sdl2`
-or `SDL2_PREFIX=...`); Linux needs gcc + SDL2/X11 dev (`sudo apt install
-build-essential libsdl2-dev libx11-dev libgl-dev`); Windows needs mingw-w64.
+## CI & pre-building full packages
 
-## Controls
+Public CI can never contain the dump, so hosted CI builds the engine runtimes,
+the launcher bundles and hactool for every OS, and full game packages only
+when a checkout has `game/`. To pre-build full packages in CI, point the repo
+variables `SWITCHRECOMP_MACOS_RUNNER` / `SWITCHRECOMP_LINUX_RUNNER` at self-hosted runners
+that have `game/` in the workspace (checkout keeps untracked files), then push
+a `v*` tag — the release job attaches everything.
 
-| Game | Keyboard | Controller |
-|---|---|---|
-| Left stick | Arrows (or WASD) | Left stick |
-| Jump (A) | Space or X | A (bottom) |
-| Run / slide (RT=ZR) | Left Shift (or 3) | RT/ZR |
-| Dash etc. (B) | Z | B (right) |
-| Menu (+) | Enter | + |
-
-Full map in the in-game `SuperMeatBoy.ini` (rewritten on every start). Remappable
-there: `arrows_stick=1` and `keymap=LShift:9` (Name:bit) ship enabled for Meat Boy.
-
-Keys in game: F1 help, F3 screenshot, F4 FPS limit, F5 trace, F9 save state,
-F10 load state, Shift+F10 rewind step, F11 fullscreen, Esc quit.
-
-## Features
+## Features (engine-level, every game built from this template)
 
 - **macOS / Windows / Linux** builds; OpenGL (4.1 on macOS, 4.3+ elsewhere)
 - **Upscaling**: `resolution=` 0.25x–8x internal scale (live), dynamic resolution
-- **Widescreen**: `aspect=keep|fill|stretch` (fill covers ultrawide, crops edges)
+- **Widescreen**: `aspect=keep|fill|stretch`
 - **Mods**: loose RomFS packs in `mods/` next to the game and in `<Out>_data/mods/`
-  (each subfolder mirrors the romfs root, later packs win; `mods=0` disables)
-- **Emulator saves & mods**: with `emu_saves=1`, if the game has no save yet it uses your
-  Eden/Ryujinx account save for this title (Ryujinx is found through its
-  `bis/system/save/.../imkvdb.arc` index; same files, progress carries over both ways).
-  With `emu_mods=1`, RomFS mods from your Ryujinx (`mods/contents/<title id>/<mod>/romfs`
-  and sdcard atmosphere mods) and Eden (`load/<title id>/<mod>/romfs`) folders apply too,
-  below the `mods/` folders in priority. `emu_saves=eden|ryujinx|0` forces one or disables.
-- **Save states**: F9/F10 states in `states/` next to the game, plus a rewind ring
-  (Shift+F10 steps back). See the runtime's own notes in `engine/runtime/savestate.c`
-  for the v1 limits (handles/sessions aren't part of a state).
-- **Launchers**: `recomplauncher.json` at the release root for RecompLauncher, and the
-  bundled SwitchRecomp tool (`SwitchRecomp-launcher-*` in releases: tool binary + its SDL
-  libraries + fonts + runtime + engine sources, so its per-game Options page — console
-  mode, resolution, VSync, aspect, mods, emulator saves/mods, rewind — and its Recompile
-  button all work out of the box). CI packages it for all three OSes.
-
-## Template: make another Switch recomp
-
-1. Copy this repo (or use it as a GitHub template), rename the remote.
-2. Edit `game.config` (`OUT_NAME`, `TITLE_ID`, `EXTRACTED_DIR`).
-3. `git submodule update --remote engine` to pin the engine fork branch you want.
-4. `scripts/extract.sh <your.nsp> <prod.keys>`, adjust control keys in
-   `SuperMeatBoy.ini`-equivalent defaults (the runtime rewrites the .ini on first
-   run; bake your choices into `scripts/build.sh` post-step or ship a starter .ini).
-5. Update `recomplauncher.json` (name/repo/inputs) and the README. CI builds the
-   runtime for all three OSes; full game packages build when `game/` is present
-   (locally via `scripts/build-all.sh`, or from a private workflow artifact).
-
-**Pre-building full game packages in CI**: public CI can never hold the dump, so
-point the repo vars `REMEAT_MACOS_RUNNER` / `REMEAT_LINUX_RUNNER` at self-hosted
-runners (labels) that have `game/` in the workspace (checkout keeps untracked
-files). Push a `v*` tag and the release job attaches the full packages plus the
-launcher bundles. Without them, hosted CI builds runtimes + launchers only.
+- **Emulator saves & mods**: borrow your Eden/Ryujinx account save until the
+  game has its own (`emu_saves`), and apply RomFS mods from your emulator mod
+  folders (`emu_mods`)
+- **Save states**: F9/F10 + rewind ring (Shift+F10), `states/` next to the game
+- **Input remaps**: `arrows_stick`, `keymap=Name:bit,...` in the ini; gamepad + keyboard
 
 ## License
 
 The engine is AGPLv3 with MZ Labs' additional terms (see `engine/LICENSE.txt` and
 `engine/NOTICE.txt` — forks keep the credit and the startup screen). This repo's
-own scripts/config are AGPLv3 too. Super Meat Boy is © Team Meat / Blitworks;
-this is a fan recompilation for owners of the original, not affiliated with them.
+own scripts/config are AGPLv3 too. The games built from this template belong to
+their respective owners; this is an unofficial fan template for owners of the
+originals, not affiliated with them.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ReMeat setup: extract your own Switch dump (NSP + prod.keys) into the game folder.
+"""SwitchRecomp setup: extract your own Switch dump (NSP + prod.keys) into the game folder.
 
 Run by RecompLauncher as the prepare step (see recomplauncher.json), or by hand:
   python3 setup.py --game=game.nsp --keys=prod.keys [--titlekeys=title.keys] --dest=<install dir>
@@ -8,7 +8,18 @@ Uses the hactool binary sitting next to this file (tools/hactool[.exe]). Nothing
 downloaded; your dump never leaves your machine."""
 import argparse, glob, os, struct, subprocess, sys
 
-OUT_NAME = "SuperMeatBoy"
+def _out_name():
+    here = os.path.dirname(os.path.abspath(__file__))
+    for cand in (os.path.join(here, "..", "game.config"), os.path.join(os.getcwd(), "game.config")):
+        try:
+            for ln in open(cand):
+                if ln.startswith("OUT_NAME="):
+                    return ln.strip().split("=", 1)[1].strip().strip('"')
+        except OSError:
+            pass
+    return "YourGame"   # edit game.config (OUT_NAME) for your game
+
+OUT_NAME = _out_name()
 
 def load_keys(path):
     keys = {}
