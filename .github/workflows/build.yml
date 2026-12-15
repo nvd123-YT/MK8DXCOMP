@@ -82,7 +82,7 @@ jobs:
             --runtime engine/bin/runtime_linux_x11 --libdir dist/tool-libs --engine engine \
             --out dist/SwitchRecomp-launcher-linux.tar.gz
           mkdir -p /tmp/sdlwin && cd /tmp/sdlwin
-          for u in https://www.libsdl.org/release/SDL2-devel-2.30.9-mingw.tar.gz https://www.libsdl.org/release/SDL2_image-devel-2.8.2-mingw.tar.gz https://www.libsdl.org/release/SDL2_ttf-devel-2.22.0-mingw.tar.gz; do curl -fsSL -O "$u"; done
+          for u in https://github.com/libsdl-org/SDL/releases/download/release-2.30.9/SDL2-devel-2.30.9-mingw.tar.gz https://github.com/libsdl-org/SDL_image/releases/download/release-2.8.2/SDL2_image-devel-2.8.2-mingw.tar.gz https://github.com/libsdl-org/SDL_ttf/releases/download/release-2.22.0/SDL2_ttf-devel-2.22.0-mingw.tar.gz; do curl -fsSL -O "$u"; done
           for a in *.tar.gz; do tar xzf "$a"; done
           S2=$PWD/SDL2-2.30.9/x86_64-w64-mingw32; SI=$PWD/SDL2_image-2.8.2/x86_64-w64-mingw32; ST=$PWD/SDL2_ttf-2.22.0/x86_64-w64-mingw32
           x86_64-w64-mingw32-gcc -O2 -DSDL_MAIN_HANDLED "$GITHUB_WORKSPACE/engine/tool/main.c" "$GITHUB_WORKSPACE/engine/tool/gfx.c" "$GITHUB_WORKSPACE/engine/tool/music.c" -I"$S2/include/SDL2" -I"$SI/include/SDL2" -I"$ST/include/SDL2" -L"$S2/lib" -L"$SI/lib" -L"$ST/lib" -static -lSDL2_image -lSDL2_ttf -lSDL2 -mwindows -lsetupapi -lwinmm -limm32 -lversion -lole32 -loleaut32 -luuid -lgdi32 -lcfgmgr32 -lshell32 -lcomdlg32 -lshlwapi -lusp10 -lrpcrt4 -lm -o "$GITHUB_WORKSPACE/dist/SwitchRecomp.exe"
