@@ -118,8 +118,7 @@
     ],
     "label": "Extracting your game (about a minute)",
     "done": [
-      "{install}/MarioKart8Deluxe_data/romfs",
-      "{install}/MK8DXCOMP.app/Contents/MacOS/MarioKart8Deluxe_data/romfs"
+      "{install}/.recomplauncher-setup.done"
     ]
   },
   "start": {
